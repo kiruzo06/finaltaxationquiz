@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taxation Identification Mastery Quiz</title>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #3b82f6;
+            --success: #15803d;
+            --danger: #b91c1c;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--primary);
+            padding-top: 140px;
+            line-height: 1.6;
+        }
+
+        header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: white;
+            border-bottom: 3px solid var(--accent);
+            padding: 15px;
+            text-align: center;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content { max-width: 800px; margin: 0 auto; }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 10px 0;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .shuffle-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .shuffle-btn:hover { background: #2563eb; }
+
+        .container { max-width: 750px; margin: 0 auto; padding: 20px; }
+
+        .q-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            border-left: 5px solid #cbd5e1;
+        }
+
+        .q-text { font-weight: 600; margin-bottom: 15px; font-size: 1.05rem; }
+
+        .input-group { display: flex; gap: 10px; }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input[type="text"]:focus { border-color: var(--accent); }
+
+        .check-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .correct-style { background: #dcfce7; color: var(--success); border: 1px solid #86efac; }
+        .wrong-style { background: #fee2e2; color: var(--danger); border: 1px solid #fca5a5; }
+
+        .hint { display: block; font-size: 0.9rem; font-weight: normal; margin-top: 5px; color: var(--primary); }
+
+        @media (max-width: 500px) {
+            .input-group { flex-direction: column; }
+            .check-btn { padding: 12px; }
+            body { padding-top: 160px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <h2>Taxation Quiz</h2>
+        <div class="stats">
+            <span>Score: <span id="score">0</span> / <span id="total-count">0</span></span>
+        </div>
+        <button class="shuffle-btn" onclick="initQuiz()">Shuffle & Restart</button>
+    </div>
+</header>
+
+<div class="container" id="quiz-container"></div>
+
+<script>
+    const questionsData = [
+        // Dealings in Property Basics
+        { q: "Identify the term for the profit earned when a property is sold for more than its cost.", a: ["Gain"] },
+        { q: "Identify the term for the loss incurred when property is sold for less than its cost.", a: ["Loss"] },
+        { q: "What is the core formula for calculating Gain or Loss?", a: ["Selling Price - Cost", "Selling Price minus Cost", "SP - Cost"] },
+        { q: "Identify the type of property not used in business, such as a personal house or car.", a: ["Capital Asset", "Capital Assets"] },
+        { q: "Identify the type of property used in business, such as inventory or equipment.", a: ["Ordinary Asset", "Ordinary Assets"] },
+        { q: "Identify the value calculated as Cost minus Depreciation for business assets.", a: ["Adjusted Basis", "Book Value"] },
+
+        // BIR Rules & Rates
+        { q: "Identify the specific tax rate for the sale of real property classified as a capital asset.", a: ["6%", "6 percent"] },
+        { q: "What is the basis for Capital Gains Tax if it's the highest among Selling Price, Zonal Value, and FMV?", a: ["Zonal Value", "Tax Base"] },
+        { q: "Identify the acronym for the value determined by the BIR for property taxation.", a: ["Zonal Value"] },
+        { q: "Identify the specific tax rate for shares of stock NOT traded in the Philippine Stock Exchange.", a: ["15%", "15 percent"] },
+        { q: "Identify the Stock Transaction Tax rate for shares traded in the PSE.", a: ["0.6%", "0.6 percent"] },
+        { q: "Which type of property has losses that are fully deductible from gross income?", a: ["Ordinary Asset", "Ordinary Assets"] },
+        { q: "Identify the rule allowing individuals to carry over capital losses to the next year.", a: ["Net Capital Loss Carry-Over", "NCLCO"] },
+
+        // BIR Forms
+        { q: "Identify the BIR Form number for Capital Gains Tax on Real Property.", a: ["1706"] },
+        { q: "Identify the BIR Form number for Capital Gains Tax on shares NOT traded in the PSE.", a: ["1707"] },
+        { q: "Identify the BIR Form number for Percentage Tax on stock transactions in the PSE.", a: ["2552"] },
+        { q: "Identify the BIR Form number for Individual or Sole Proprietor Income Tax Returns.", a: ["1701"] },
+        { q: "Identify the BIR Form number for Corporate Income Tax Returns.", a: ["1702"] },
+        { q: "Identify the BIR Payment Form used for penalties or miscellaneous taxes.", a: ["0605"] },
+        { q: "Identify the deadline (number of days) for filing BIR Form 1706 after a sale.", a: ["30", "30 days"] },
+
+        // Allowable Deductions
+        { q: "Identify the term for expenses legally permitted to be subtracted from gross income.", a: ["Allowable Deduction", "Allowable Deductions"] },
+        { q: "Identify the deduction method representing 40% of gross income.", a: ["Optional Standard Deduction", "OSD"] },
+        { q: "Identify the direct peso-for-peso reduction of actual tax due.", a: ["Tax Credit", "Tax Credits"] },
+        { q: "Identify the tax credit relief granted to avoid double taxation on foreign income.", a: ["Foreign Tax Credit", "FTC"] },
+        { q: "Identify the group of individuals eligible to claim FTC because they are taxed on worldwide income.", a: ["Resident Citizens"] },
+        { q: "Identify the type of corporation eligible for worldwide income tax and FTC.", a: ["Domestic Corporation", "Domestic Corporations"] },
+
+        // Foreign Tax Credit Logic
+        { q: "Identify the limitation rule that requires computing FTC separately for each country.", a: ["Per Country Limitation"] },
+        { q: "Identify the limitation rule that combines all foreign income and taxes.", a: ["Overall Limitation"] },
+        { q: "The allowable FTC is whichever is the ____ amount between Actual Tax Paid and the Limit.", a: ["Lower", "Lesser"] },
+
+        // Deadlines & Penalties
+        { q: "What is the deadline (Month and Day) for the Annual Individual ITR filing?", a: ["April 15"] },
+        { q: "What is the deadline (number of days) for a VAT return after the end of the quarter?", a: ["25", "25 days"] },
+        { q: "Identify the deadline date for the 2nd installment of individual income tax.", a: ["October 15"] },
+        { q: "Income tax installments are allowed if the tax due exceeds how many pesos?", a: ["2000", "2,000"] },
+        { q: "Identify the standard surcharge percentage for simple late filing.", a: ["25%", "25 percent"] },
+        { q: "Identify the surcharge percentage for filing a fraudulent tax return.", a: ["50%", "50 percent"] },
+        { q: "Identify the annual interest percentage rate on unpaid Philippine taxes.", a: ["12%", "12 percent"] },
+
+        // Simulations & Systems
+        { q: "Identify the system where the payor deducts taxes before paying the recipient.", a: ["Withholding Tax System", "Withholding Tax"] },
+        { q: "What does CWT stand for?", a: ["Creditable Withholding Tax"] },
+        { q: "What is the Regular Corporate Income Tax rate assumed in the text?", a: ["25%", "25 percent"] },
+        { q: "Identify the tax representing 2% of a corporation's Gross Income.", a: ["Minimum Corporate Income Tax", "MCIT"] },
+        { q: "Between RCIT and MCIT, which one is declared as the tax due?", a: ["Higher", "Whichever is higher"] },
+        { q: "Identify the BIR Form number for Employees earning purely compensation income.", a: ["1700"] },
+        { q: "Identify the BIR Form number for Quarterly Corporate ITR.", a: ["1702Q"] },
+        { q: "Identify the BIR Form number for Quarterly VAT Returns.", a: ["2550Q"] }
+    ];
+
+    let score = 0;
+    let answeredQuestions = new Set();
+
+    function shuffle(array) {
+        return array.sort(() => Math.random() - 0.5);
+    }
+
+    function initQuiz() {
+        score = 0;
+        answeredQuestions.clear();
+        document.getElementById('score').textContent = score;
+        
+        const container = document.getElementById('quiz-container');
+        container.innerHTML = "";
+        
+        const shuffledQuestions = shuffle([...questionsData]);
+        document.getElementById('total-count').textContent = shuffledQuestions.length;
+
+        shuffledQuestions.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'q-card';
+            card.id = `card-${index}`;
+            
+            // We pass the index and the answers joined by | to the check function
+            card.innerHTML = `
+                <div class="q-text">${index + 1}. ${item.q}</div>
+                <div class="input-group">
+                    <input type="text" placeholder="Type identification answer..." id="input-${index}" 
+                        onkeypress="if(event.key==='Enter') check(${index}, '${item.a.join('|')}')">
+                    <button class="check-btn" onclick="check(${index}, '${item.a.join('|')}')">Check</button>
+                </div>
+                <div class="feedback" id="feed-${index}"></div>
+            `;
+            container.appendChild(card);
+        });
+        window.scrollTo(0,0);
+    }
+
+    function check(index, answersRaw) {
+        if (answeredQuestions.has(index)) return;
+
+        const input = document.getElementById(`input-${index}`);
+        const feedback = document.getElementById(`feed-${index}`);
+        const userValue = input.value.trim().toLowerCase();
+        const correctAnswers = answersRaw.toLowerCase().split('|');
+
+        if (userValue === "") return;
+
+        answeredQuestions.add(index);
+        input.disabled = true;
+        const btn = input.nextElementSibling;
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+
+        const isCorrect = correctAnswers.includes(userValue);
+
+        if (isCorrect) {
+            score++;
+            document.getElementById('score').textContent = score;
+            feedback.textContent = "✓ Correct!";
+            feedback.className = "feedback correct-style";
+            document.getElementById(`card-${index}`).style.borderLeftColor = "#15803d";
+        } else {
+            const primaryAnswer = answersRaw.split('|')[0];
+            feedback.innerHTML = `✗ Incorrect. <span class="hint">Correct Answer: <b>${primaryAnswer}</b></span>`;
+            feedback.className = "feedback wrong-style";
+            document.getElementById(`card-${index}`).style.borderLeftColor = "#b91c1c";
+        }
+        feedback.style.display = "block";
+    }
+
+    // Initialize the quiz on page load
+    initQuiz();
+</script>
+
+</body>
+</html>
